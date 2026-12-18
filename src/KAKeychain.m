@@ -6,7 +6,8 @@ NSString * const KAKeychainAccount = @"discord-bot-token";
 
 static NSError *KAKeychainError(OSStatus status, NSString *operation)
 {
-    NSString *message = [NSString stringWithFormat:@"Keychain %@ failed (OSStatus %ld)", operation, (long)status];
+    NSString *hint = (status == errSecInteractionNotAllowed) ? @" (login keychain is locked or unavailable)" : @"";
+    NSString *message = [NSString stringWithFormat:@"Keychain %@ failed (OSStatus %ld)%@", operation, (long)status, hint];
     return [NSError errorWithDomain:NSOSStatusErrorDomain code:status userInfo:@{NSLocalizedDescriptionKey: message}];
 }
 

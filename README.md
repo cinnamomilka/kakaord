@@ -30,7 +30,7 @@ The app bundle is `build/Kakaord.app`. Launch logs go to `~/Library/Logs/Kakaord
 3. Choose a server in the sidebar, then a text channel. History loads newest messages first; **Load Older** fetches older pages.
 4. Type in the composer and press Return or **Send**. Incoming Gateway events update the open channel live.
 
-Tokens are validated against `GET /users/@me` and stored only in Keychain (generic password, service `com.kakaord.Kakaord`, account `discord-bot-token`). Logs never include tokens or Authorization headers.
+Tokens are validated against `GET /users/@me` and stored in Keychain (generic password, service `com.kakaord.Kakaord`, account `discord-bot-token`) when the Mac login keychain is available. If the keychain is locked or denies access (for example OSStatus -25308 / `errSecInteractionNotAllowed`), sign-in still succeeds for the current session, Kakaord warns that the token was not saved, and nothing is written to preferences or logs. Unlock the login keychain in Keychain Access if you want the token remembered across launches. Logs never include tokens or Authorization headers.
 
 ## Verification status
 

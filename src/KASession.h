@@ -14,6 +14,7 @@ typedef NS_ENUM(NSInteger, KASessionConnectionState) {
 @optional
 - (void)sessionDidAuthenticate:(KASession *)session user:(KAUser *)user;
 - (void)session:(KASession *)session didFailAuthentication:(NSError *)error;
+- (void)session:(KASession *)session didWarnTokenStorage:(NSError *)error;
 - (void)sessionDidChangeConnectionState:(KASession *)session message:(NSString *)message;
 - (void)sessionDidLoadGuilds:(KASession *)session;
 - (void)session:(KASession *)session didLoadChannels:(NSArray *)channels forGuild:(NSString *)guildID;
@@ -32,6 +33,7 @@ typedef NS_ENUM(NSInteger, KASessionConnectionState) {
 @property (nonatomic, readonly, copy) NSString *selectedChannelID;
 @property (nonatomic, readonly) KASessionConnectionState connectionState;
 @property (nonatomic, readonly) BOOL hasStoredToken;
+@property (nonatomic, readonly, strong) NSError *lastTokenStorageError;
 - (instancetype)initWithDelegate:(id<KASessionDelegate>)delegate;
 - (void)restoreTokenAndConnect;
 - (void)loginWithToken:(NSString *)token completion:(void (^)(NSError *error))completion;

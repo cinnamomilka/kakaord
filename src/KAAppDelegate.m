@@ -164,6 +164,28 @@
     [self presentLoginWithError:error];
 }
 
+- (void)session:(KASession *)session didWarnTokenStorage:(NSError *)error
+{
+    if (session != self.session) return;
+    if (![NSThread isMainThread]) {
+        __weak KAAppDelegate *weakSelf = self;
+        dispatch_async(dispatch_get_main_queue(), ^{
+            KAAppDelegate *strong = weakSelf;
+            if (strong) [strong session:session didWarnTokenStorage:error];
+        });
+        return;
+    }
+    NSString *detail = [error localizedDescription] ?: @"Keychain unavailable";
+    KALogError(@"Keychain warning: %@", detail);
+    if (!self.mainWindowController) return;
+    NSAlert *alert = [[NSAlert alloc] init];
+    [alert setAlertStyle:NSWarningAlertStyle];
+    [alert setMessageText:@"Signed in, but the token was not saved"];
+    [alert setInformativeText:[NSString stringWithFormat:@"Kakaord could not save the token in Keychain (%@). You are signed in for this session only; enter the token again after relaunch. If the Mac login keychain is locked, unlock it in Keychain Access before signing in again.", detail]];
+    [alert addButtonWithTitle:@"Continue"];
+    [alert runModal];
+}
+
 - (void)sessionDidChangeConnectionState:(KASession *)session message:(NSString *)message
 {
     if (session != self.session) return;

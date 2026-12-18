@@ -84,6 +84,7 @@ static NSInteger KAIndexOfChannel(NSArray *channels, NSString *channelID)
 @property (nonatomic) NSUInteger loginGeneration;
 @property (nonatomic) BOOL loadingOlderMessages;
 @property (nonatomic) BOOL authenticated;
+@property (nonatomic, readwrite, strong) NSError *lastTokenStorageError;
 @end
 
 @implementation KASession
@@ -127,6 +128,13 @@ static NSInteger KAIndexOfChannel(NSArray *channels, NSString *channelID)
     }
 }
 
+- (void)notifyTokenStorageWarning:(NSError *)error
+{
+    if ([self.delegate respondsToSelector:@selector(session:didWarnTokenStorage:)]) {
+        [self.delegate session:self didWarnTokenStorage:error];
+    }
+}
+
 - (void)notifyConnectionStateMessage:(NSString *)message
 {
     if ([self.delegate respondsToSelector:@selector(sessionDidChangeConnectionState:message:)]) {
@@ -139,7 +147,9 @@ static NSInteger KAIndexOfChannel(NSArray *channels, NSString *channelID)
     NSError *error = nil;
     NSString *token = [KAKeychain tokenWithError:&error];
     if (error) {
-        [self notifyAuthenticationFailure:error];
+        KALogError(@"Keychain token read unavailable: %@", [error localizedDescription] ?: @"unknown error");
+        self.lastTokenStorageError = error;
+        self.connectionState = KASessionConnectionStateDisconnected;
         return;
     }
     if (![token isKindOfClass:[NSString class]] || [token length] == 0) {
@@ -172,11 +182,10 @@ static NSInteger KAIndexOfChannel(NSArray *channels, NSString *channelID)
             return;
         }
         NSError *keychainError = nil;
-        if (![KAKeychain storeToken:trimmed error:&keychainError]) {
-            NSError *failure = keychainError ?: KASessionError(KAKakaordErrorInvalidResponse, @"Could not save the token in Keychain.");
-            [strong notifyAuthenticationFailure:failure];
-            if (completion) completion(failure);
-            return;
+        BOOL storedToken = [KAKeychain storeToken:trimmed error:&keychainError];
+        strong.lastTokenStorageError = storedToken ? nil : (keychainError ?: KASessionError(KAKakaordErrorInvalidResponse, @"Could not save the token in Keychain."));
+        if (!storedToken) {
+            KALogError(@"Token validated, but Keychain storage is unavailable; continuing for this session: %@", [strong.lastTokenStorageError localizedDescription] ?: @"unknown error");
         }
         [strong.gateway disconnect];
         strong.restClient = client;
@@ -194,6 +203,9 @@ static NSInteger KAIndexOfChannel(NSArray *channels, NSString *channelID)
         [strong.gateway connect];
         [strong reloadGuilds];
         [strong notifyAuthenticate:user];
+        if (!storedToken && strong.lastTokenStorageError) {
+            [strong notifyTokenStorageWarning:strong.lastTokenStorageError];
+        }
         if (completion) completion(nil);
     }];
 }
@@ -226,6 +238,7 @@ static NSInteger KAIndexOfChannel(NSArray *channels, NSString *channelID)
     self.loginGeneration++;
     self.guildLoadGeneration++;
     self.authenticated = NO;
+    self.lastTokenStorageError = nil;
     [self.restClient cancelAllRequests];
     self.restClient = nil;
     [self.gateway disconnect];
