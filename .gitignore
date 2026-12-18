@@ -42,3 +42,9 @@ fastlane/report.xml
 fastlane/Preview.html
 fastlane/screenshots/**/*.png
 fastlane/test_output
+
+# Kakaord build and runtime artifacts
+build/
+dist/
+*.o
+.DS_Store
