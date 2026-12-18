@@ -32,3 +32,13 @@ Sources: `https://docs.discord.com/developers/reference.md`, `topics/oauth2.md`,
 - Use programmatic AppKit controllers and Auto Layout constraints; avoid storyboards, Swift, NSVisualEffectView (10.10), NSLayoutAnchor (10.11), and UserNotifications (10.14).
 - `NSOutlineView` and view-based `NSTableView` exist on 10.9. Use `NSJSONSerialization`, `NSDateFormatter` with POSIX locale, and Security.framework Keychain APIs.
 - There is no `NSURLSessionWebSocketTask` on 10.9. Kakaord uses CFNetwork TLS streams with a small RFC 6455 client. TLS peer host is set and system certificate validation remains enabled.
+
+## Final transport probe evidence
+
+`tests/KAWSSProbe.m` runs on the 10.9.5 VM with negotiated system TLS, peer host `gateway.discord.gg`, and normal certificate validation. It performs a raw RFC 6455 upgrade request and passes when the response is `HTTP/1.1 101` and the Gateway Hello payload contains `heartbeat_interval`:
+
+```
+PASS: certificate-validated WSS upgrade and Gateway Hello (1117 bytes)
+```
+
+The VM does not need a bundled TLS library for the core REST and Gateway transport. The implementation still keeps TLS enabled and never disables peer validation.
