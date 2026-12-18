@@ -17,7 +17,6 @@ all: $(APP)
 app: $(APP)
 
 $(APP): $(BINARY) Resources/Info.plist
-	rm -rf $(APP)
 	mkdir -p $(APP)/Contents/MacOS $(APP)/Contents/Resources
 	cp Resources/Info.plist $(APP)/Contents/Info.plist
 	if [ -d Resources/Assets ]; then cp -R Resources/Assets/. $(APP)/Contents/Resources/; fi

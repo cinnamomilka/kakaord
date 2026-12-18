@@ -166,8 +166,67 @@
 
 - (void)sessionDidChangeConnectionState:(KASession *)session message:(NSString *)message
 {
-    (void)session;
-    (void)message;
+    if (session != self.session) return;
+    id<KASessionDelegate> target = (id<KASessionDelegate>)self.mainWindowController;
+    if ([target respondsToSelector:@selector(sessionDidChangeConnectionState:message:)]) {
+        [target sessionDidChangeConnectionState:session message:message];
+    }
+}
+
+- (void)sessionDidLoadGuilds:(KASession *)session
+{
+    id<KASessionDelegate> target = (id<KASessionDelegate>)self.mainWindowController;
+    if (session == self.session && [target respondsToSelector:@selector(sessionDidLoadGuilds:)]) {
+        [target sessionDidLoadGuilds:session];
+    }
+}
+
+- (void)session:(KASession *)session didLoadChannels:(NSArray *)channels forGuild:(NSString *)guildID
+{
+    id<KASessionDelegate> target = (id<KASessionDelegate>)self.mainWindowController;
+    if (session == self.session && [target respondsToSelector:@selector(session:didLoadChannels:forGuild:)]) {
+        [target session:session didLoadChannels:channels forGuild:guildID];
+    }
+}
+
+- (void)sessionDidUpdateChannels:(KASession *)session
+{
+    id<KASessionDelegate> target = (id<KASessionDelegate>)self.mainWindowController;
+    if (session == self.session && [target respondsToSelector:@selector(sessionDidUpdateChannels:)]) {
+        [target sessionDidUpdateChannels:session];
+    }
+}
+
+- (void)session:(KASession *)session didSelectChannel:(NSString *)channelID
+{
+    id<KASessionDelegate> target = (id<KASessionDelegate>)self.mainWindowController;
+    if (session == self.session && [target respondsToSelector:@selector(session:didSelectChannel:)]) {
+        [target session:session didSelectChannel:channelID];
+    }
+}
+
+- (void)session:(KASession *)session didReplaceMessages:(NSArray *)messages forChannel:(NSString *)channelID
+{
+    id<KASessionDelegate> target = (id<KASessionDelegate>)self.mainWindowController;
+    if (session == self.session && [target respondsToSelector:@selector(session:didReplaceMessages:forChannel:)]) {
+        [target session:session didReplaceMessages:messages forChannel:channelID];
+    }
+}
+
+- (void)session:(KASession *)session didUpsertMessage:(KAMessage *)message channelID:(NSString *)channelID
+{
+    id<KASessionDelegate> target = (id<KASessionDelegate>)self.mainWindowController;
+    if (session == self.session && [target respondsToSelector:@selector(session:didUpsertMessage:channelID:)]) {
+        [target session:session didUpsertMessage:message channelID:channelID];
+    }
+}
+
+- (void)session:(KASession *)session didRemoveMessageID:(NSString *)messageID channelID:(NSString *)channelID
+{
+    id<KASessionDelegate> target = (id<KASessionDelegate>)self.mainWindowController;
+    if (session == self.session && [target respondsToSelector:@selector(session:didRemoveMessageID:channelID:)]) {
+        [target session:session didRemoveMessageID:messageID channelID:channelID];
+    }
 }
 
 - (BOOL)applicationShouldTerminateAfterLastWindowClosed:(NSApplication *)sender
