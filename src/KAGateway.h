@@ -24,7 +24,7 @@ typedef NS_ENUM(NSInteger, KAGatewayStatus) {
 @property (nonatomic, readonly) KAGatewayStatus status;
 @property (nonatomic, readonly, copy) NSString *sessionID;
 @property (nonatomic, readonly, copy) NSString *resumeGatewayURL;
-@property (nonatomic, readonly) NSNumber *sequence;
+@property (nonatomic, readonly, strong) NSNumber *sequence;
 - (instancetype)initWithToken:(NSString *)token delegate:(id<KAGatewayDelegate>)delegate;
 - (void)connect;
 - (void)disconnect;

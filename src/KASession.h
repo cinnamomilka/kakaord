@@ -26,8 +26,8 @@ typedef NS_ENUM(NSInteger, KASessionConnectionState) {
 
 @interface KASession : NSObject
 @property (nonatomic, weak) id<KASessionDelegate> delegate;
-@property (nonatomic, readonly) KAUser *currentUser;
-@property (nonatomic, readonly) NSArray *guilds;
+@property (nonatomic, readonly, strong) KAUser *currentUser;
+@property (nonatomic, readonly, copy) NSArray *guilds;
 @property (nonatomic, readonly, copy) NSString *selectedGuildID;
 @property (nonatomic, readonly, copy) NSString *selectedChannelID;
 @property (nonatomic, readonly) KASessionConnectionState connectionState;

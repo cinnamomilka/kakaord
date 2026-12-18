@@ -48,7 +48,7 @@
         if (count > 0) [self.received appendBytes:buffer length:(NSUInteger)count];
         NSString *text = [[NSString alloc] initWithData:self.received encoding:NSISOLatin1StringEncoding];
         BOOL upgraded = [text rangeOfString:@"HTTP/1.1 101"].location != NSNotFound;
-        BOOL hello = [text rangeOfString:@"{\"op\":10"].location != NSNotFound;
+        BOOL hello = [text rangeOfString:@"\"heartbeat_interval\""].location != NSNotFound;
         if (upgraded && hello) {
             printf("PASS: certificate-validated WSS upgrade and Gateway Hello (%lu bytes)\n",
                    (unsigned long)self.received.length);
@@ -66,6 +66,19 @@
 }
 @end
 
+static void KAPrintProbeTail(NSData *data)
+{
+    if (![data length]) return;
+    const uint8_t *bytes = (const uint8_t *)data.bytes;
+    NSUInteger start = [data length] > 180 ? [data length] - 180 : 0;
+    fprintf(stderr, "tail-hex:");
+    for (NSUInteger i = start; i < [data length]; i++) fprintf(stderr, " %02x", bytes[i]);
+    fprintf(stderr, "\n");
+    NSString *text = [[NSString alloc] initWithData:[data subdataWithRange:NSMakeRange(start, [data length] - start)]
+                                            encoding:NSISOLatin1StringEncoding];
+    if (text) fprintf(stderr, "tail-text: %s\n", [text UTF8String]);
+}
+
 int main(void)
 {
     int exitCode = 1;
@@ -79,8 +92,7 @@ int main(void)
         }
         if (probe.running) {
             fprintf(stderr, "FAIL: timed out after %lu bytes\n", (unsigned long)probe.received.length);
-            NSString *text = [[NSString alloc] initWithData:probe.received encoding:NSISOLatin1StringEncoding];
-            if (text) fprintf(stderr, "%s\n", [[text substringToIndex:MIN((NSUInteger)400, [text length])] UTF8String]);
+            KAPrintProbeTail(probe.received);
         }
         if (probe.success) exitCode = 0;
         [probe.input close];
