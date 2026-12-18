@@ -17,13 +17,37 @@ Or directly on the Mavericks VM:
 cd /Users/milena/kakaord
 make all
 make test
+make probe-wss
 open build/Kakaord.app
 ```
 
-## Authentication
+The app bundle is `build/Kakaord.app`. Launch logs go to `~/Library/Logs/Kakaord.log` on the VM.
 
-Kakaord uses a documented Discord bot token. Enter it on the login screen; a valid token is stored in Keychain as a generic password. Enable the Message Content Intent for the bot in the Discord developer portal so message text arrives through the Gateway and message endpoints.
+## Using the client
 
-Current MVP scope: bot login, guild and channel navigation, message history with older-message pagination, message sending, and live message/channel updates. Voice, media rendering, notifications, and user-account automation are out of scope.
+1. Create a Discord bot and enable **Message Content Intent** in the Discord Developer Portal.
+2. Launch Kakaord, enter the bot token in the secure login field, and choose **Sign In**.
+3. Choose a server in the sidebar, then a text channel. History loads newest messages first; **Load Older** fetches older pages.
+4. Type in the composer and press Return or **Send**. Incoming Gateway events update the open channel live.
+
+Tokens are validated against `GET /users/@me` and stored only in Keychain (generic password, service `com.kakaord.Kakaord`, account `discord-bot-token`). Logs never include tokens or Authorization headers.
+
+## Verification status
+
+Verified on the Mac OS X 10.9.5 VM (Apple LLVM 6.0, x86_64):
+
+- Clean `make all` build with `-fobjc-arc -mmacosx-version-min=10.9` and no warnings.
+- `make test`: model parsing and snowflake preservation tests pass.
+- `make probe-wss`: certificate-validated native CTNetwork WebSocket upgrade and Gateway Hello pass.
+- `open build/Kakaord.app`: process stays alive, logs `Kakaord launched`, and displays the native login window.
+
+Authenticated account/guild/message flows were not exercised in the automated test because no bot token was supplied to this session. Enter a bot token on the VM to run the live client smoke test.
+
+## Scope and limitations
+
+- Authentication is a documented bot token. User-account self-bot automation, password/CAPTCHA/QR login, and OAuth bot-install flows are not implemented. Bots cannot use friends or group DMs.
+- Gateway v10 uses plain JSON only; zlib-stream and binary ETF are not used. Core intents request GUILDS, GUILD_MESSAGES, DIRECT_MESSAGES, and MESSAGE_CONTENT.
+- The client covers login, guild/channel navigation, message history pagination, sending, and live message/channel updates. Voice, notifications, media/image rendering, upload UI, reactions, and persistent message caching are future work.
+- REST requests are serialized with rate-limit header/429 backoff; request bodies are JSON (no multipart upload UI).
 
 See `docs/ARCHITECTURE.md`, `docs/RESEARCH.md`, and `docs/VM.md` for design, source research, verified VM constraints, and exact SSH/build workflow.
